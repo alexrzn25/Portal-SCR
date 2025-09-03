@@ -1,0 +1,962 @@
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portal scR - Spot Check</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+/>
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --pantone-5545c: #4f6d5a;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+  }
+</style>
+</head>
+<body class="flex flex-col min-h-screen bg-gray-50 text-gray-800">
+<header class="bg-[var(--pantone-5545c)] text-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <h1 class="text-xl font-semibold tracking-wide select-none">Portal scR</h1>
+    <nav class="space-x-4 text-sm sm:text-base">
+      <button
+        id="tab-register"
+        class="font-semibold border-b-2 border-white pb-1 focus:outline-none"
+        aria-current="page"
+      >
+        Registrar Spot Check
+      </button>
+      <button
+        id="tab-registered"
+        class="text-white/80 hover:text-white border-b-2 border-transparent pb-1 focus:outline-none"
+      >
+        Spot Checks Registrados
+      </button>
+      <button
+        id="tab-weekly"
+        class="text-white/80 hover:text-white border-b-2 border-transparent pb-1 focus:outline-none"
+      >
+        Situação Semanal
+      </button>
+      <button
+        id="tab-draw"
+        class="text-white/80 hover:text-white border-b-2 border-transparent pb-1 focus:outline-none"
+      >
+        Sorteio Segurança
+      </button>
+      <button
+        id="tab-report"
+        class="text-white/80 hover:text-white border-b-2 border-transparent pb-1 focus:outline-none"
+      >
+        Relatórios Excel
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="flex-grow max-w-7xl mx-auto px-4 py-6 w-full">
+  <!-- Registrar Spot Check -->
+  <section id="section-register" class="space-y-6">
+    <form
+      id="form-register"
+      class="bg-white rounded-lg shadow-md p-6 max-w-3xl mx-auto"
+      autocomplete="off"
+      novalidate
+    >
+      <h2 class="text-2xl font-semibold mb-4 text-[var(--pantone-5545c)]">
+        Registrar Spot Check
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="input-empresa" class="block font-medium mb-1"
+            >Empresa</label
+          >
+          <input
+            type="text"
+            id="input-empresa"
+            name="empresa"
+            required
+            placeholder="Nome da empresa"
+            class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+          />
+        </div>
+        <div>
+          <label for="input-placa" class="block font-medium mb-1">Placa</label>
+          <input
+            type="text"
+            id="input-placa"
+            name="placa"
+            required
+            placeholder="Ex: abc1234, abc - 1234, ABC1D23"
+            pattern="^([a-zA-Z]{3}\s?-?\s?\d{4}|[a-zA-Z]{3}\d[a-zA-Z]\d{2})$"
+            title="Formatos válidos: abc1234, abc - 1234 ou ABC1D23"
+            class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+          />
+        </div>
+        <div>
+          <label for="input-tipo" class="block font-medium mb-1">Tipo</label>
+          <select
+            id="input-tipo"
+            name="tipo"
+            required
+            class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+          >
+            <option value="" disabled selected>Selecione o tipo</option>
+            <option value="ANP44">ANP44</option>
+            <option value="Produto">Produto</option>
+            <option value="Saída">Saída</option>
+            <option value="Segurança">Segurança</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label for="input-data" class="block font-medium mb-1"
+          >Data e Hora do Spot Check</label
+        >
+        <input
+          type="datetime-local"
+          id="input-data"
+          name="data"
+          required
+          class="w-full max-w-xs rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+        />
+      </div>
+
+      <div class="mt-6 flex justify-end space-x-3">
+        <button
+          type="reset"
+          class="px-4 py-2 rounded border border-gray-400 text-gray-700 hover:bg-gray-100 transition"
+        >
+          Limpar
+        </button>
+        <button
+          type="submit"
+          class="px-5 py-2 rounded bg-[var(--pantone-5545c)] text-white font-semibold hover:bg-green-700 transition"
+        >
+          Registrar
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Spot Checks Registrados -->
+  <section id="section-registered" class="hidden max-w-7xl mx-auto">
+    <h2 class="text-2xl font-semibold mb-4 text-[var(--pantone-5545c)] text-center">
+      Spot Checks Registrados
+    </h2>
+
+    <div class="max-w-7xl mx-auto overflow-x-auto">
+      <table class="min-w-full bg-white rounded-lg shadow-md overflow-hidden">
+        <thead class="bg-[var(--pantone-5545c)] text-white">
+          <tr>
+            <th class="text-left px-4 py-3">Empresa</th>
+            <th class="text-left px-4 py-3">Placa</th>
+            <th class="text-left px-4 py-3">Tipo</th>
+            <th class="text-left px-4 py-3">Data e Hora</th>
+            <th class="text-center px-4 py-3">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-registered" class="divide-y divide-gray-200"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Situação Semanal -->
+  <section id="section-weekly" class="hidden max-w-7xl mx-auto">
+    <h2 class="text-2xl font-semibold mb-4 text-[var(--pantone-5545c)] text-center">
+      Situação Semanal
+    </h2>
+
+    <div class="overflow-x-auto bg-white rounded-lg shadow-md p-4">
+      <table class="min-w-full border border-gray-300 rounded-lg">
+        <thead class="bg-[var(--pantone-5545c)] text-white">
+          <tr>
+            <th class="px-3 py-2 border border-gray-300">Tipo</th>
+            <th class="px-3 py-2 border border-gray-300">Quantidade Necessária</th>
+            <th class="px-3 py-2 border border-gray-300">Quantidade Realizada</th>
+            <th class="px-3 py-2 border border-gray-300">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-weekly" class="text-center"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Sorteio Segurança -->
+  <section id="section-draw" class="hidden max-w-3xl mx-auto space-y-6">
+    <h2 class="text-2xl font-semibold mb-4 text-[var(--pantone-5545c)] text-center">
+      Sorteio Segurança
+    </h2>
+
+    <form id="form-draw" class="bg-white rounded-lg shadow-md p-6 space-y-4" autocomplete="off" novalidate>
+      <label for="input-placas-draw" class="block font-medium mb-1">
+        Adicionar placas para sorteio (separadas por vírgula)
+      </label>
+      <textarea
+        id="input-placas-draw"
+        rows="4"
+        placeholder="Ex: abc1234, abc - 1234, ABC1D23"
+        class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)] resize-none"
+      ></textarea>
+
+      <div class="flex justify-end space-x-3">
+        <button
+          type="reset"
+          class="px-4 py-2 rounded border border-gray-400 text-gray-700 hover:bg-gray-100 transition"
+        >
+          Limpar
+        </button>
+        <button
+          type="submit"
+          class="px-5 py-2 rounded bg-[var(--pantone-5545c)] text-white font-semibold hover:bg-green-700 transition"
+        >
+          Realizar Sorteio
+        </button>
+      </div>
+    </form>
+
+    <div id="draw-result" class="bg-white rounded-lg shadow-md p-4 hidden">
+      <h3 class="text-lg font-semibold mb-2 text-[var(--pantone-5545c)]">Resultado do Sorteio</h3>
+      <ul id="draw-list" class="list-disc list-inside text-gray-700"></ul>
+    </div>
+  </section>
+
+  <!-- Relatórios Excel -->
+  <section id="section-report" class="hidden max-w-3xl mx-auto space-y-6">
+    <h2 class="text-2xl font-semibold mb-4 text-[var(--pantone-5545c)] text-center">
+      Emissão de Relatórios Excel
+    </h2>
+
+    <form id="form-report" class="bg-white rounded-lg shadow-md p-6 space-y-4" autocomplete="off" novalidate>
+      <div>
+        <label for="filter-tipo" class="block font-medium mb-1">Filtrar por Tipo de Spot Check</label>
+        <select
+          id="filter-tipo"
+          class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+        >
+          <option value="">Todos</option>
+          <option value="ANP44">ANP44</option>
+          <option value="Produto">Produto</option>
+          <option value="Saída">Saída</option>
+          <option value="Segurança">Segurança</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="filter-caminhao-empresa" class="block font-medium mb-1">
+          Filtrar por Caminhão (Placa) ou Empresa
+        </label>
+        <input
+          type="text"
+          id="filter-caminhao-empresa"
+          placeholder="Digite placa ou empresa"
+          class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]"
+        />
+      </div>
+
+      <div class="flex justify-end space-x-3">
+        <button
+          type="reset"
+          class="px-4 py-2 rounded border border-gray-400 text-gray-700 hover:bg-gray-100 transition"
+        >
+          Limpar
+        </button>
+        <button
+          type="submit"
+          class="px-5 py-2 rounded bg-[var(--pantone-5545c)] text-white font-semibold hover:bg-green-700 transition"
+        >
+          Gerar Relatório
+        </button>
+      </div>
+    </form>
+
+    <div id="report-result" class="bg-white rounded-lg shadow-md p-4 hidden">
+      <h3 class="text-lg font-semibold mb-2 text-[var(--pantone-5545c)]">Relatório Gerado</h3>
+      <a
+        id="download-link"
+        href="#"
+        download="relatorio_spot_check.xlsx"
+        class="inline-block px-4 py-2 bg-[var(--pantone-5545c)] text-white rounded hover:bg-green-700 transition"
+        >Download Excel</a
+      >
+    </div>
+  </section>
+</main>
+
+<footer
+  class="bg-[var(--pantone-5545c)] text-white text-center py-3 select-none text-sm"
+>
+  Todos os direitos reservados - 2025
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+  (() => {
+    // Constants for required spot check quantities per week
+    const REQUIRED_QUANTITIES = {
+      ANP44: 2,
+      Produto: 6,
+      'Saída': 3,
+      Segurança: 1,
+    };
+
+    // State
+    let spotChecks = [];
+    // weeklySituation will be computed dynamically from spotChecks for current week
+
+    // Sorteio Segurança state
+    // Will hold plates added for draw and plates already drawn this month (persisted in localStorage)
+    let drawnPlatesThisMonth = JSON.parse(localStorage.getItem('drawnPlatesThisMonth')) || {};
+
+    // Utility: format date to string dd/mm/yyyy HH:mm
+    function formatDateTime(date) {
+      const d = new Date(date);
+      if (isNaN(d)) return '';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    // Utility: get ISO week number (for weekly grouping)
+    function getWeekNumber(d) {
+      const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      return Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+    }
+
+    // Utility: get current year and week string "YYYY-WW"
+    function getCurrentYearWeek(date = new Date()) {
+      return `${date.getFullYear()}-${String(getWeekNumber(date)).padStart(2, '0')}`;
+    }
+
+    // Utility: normalize plate string (remove spaces and dashes, uppercase)
+    function normalizePlate(plate) {
+      return plate.replace(/[\s-]/g, '').toUpperCase();
+    }
+
+    // Utility: normalize company string (trim and uppercase)
+    function normalizeCompany(company) {
+      return company.trim().toUpperCase();
+    }
+
+    // Elements
+    const tabs = {
+      register: document.getElementById('tab-register'),
+      registered: document.getElementById('tab-registered'),
+      weekly: document.getElementById('tab-weekly'),
+      draw: document.getElementById('tab-draw'),
+      report: document.getElementById('tab-report'),
+    };
+
+    const sections = {
+      register: document.getElementById('section-register'),
+      registered: document.getElementById('section-registered'),
+      weekly: document.getElementById('section-weekly'),
+      draw: document.getElementById('section-draw'),
+      report: document.getElementById('section-report'),
+    };
+
+    // Show only one section at a time
+    function showSection(name) {
+      Object.entries(sections).forEach(([key, el]) => {
+        if (key === name) {
+          el.classList.remove('hidden');
+          tabs[key].classList.add('border-white', 'font-semibold');
+          tabs[key].setAttribute('aria-current', 'page');
+          tabs[key].classList.remove('text-white/80');
+        } else {
+          el.classList.add('hidden');
+          tabs[key].classList.remove('border-white', 'font-semibold');
+          tabs[key].removeAttribute('aria-current');
+          tabs[key].classList.add('text-white/80');
+        }
+      });
+    }
+
+    // Initial tab
+    showSection('register');
+
+    // Tab click handlers
+    Object.entries(tabs).forEach(([key, btn]) => {
+      btn.addEventListener('click', () => {
+        showSection(key);
+        if (key === 'registered') renderRegisteredTable();
+        if (key === 'weekly') renderWeeklySituation();
+        if (key === 'draw') renderDrawResult();
+        if (key === 'report') {
+          document.getElementById('report-result').classList.add('hidden');
+        }
+      });
+    });
+
+    // Form elements
+    const formRegister = document.getElementById('form-register');
+    const tbodyRegistered = document.getElementById('tbody-registered');
+    const tbodyWeekly = document.getElementById('tbody-weekly');
+    const formDraw = document.getElementById('form-draw');
+    const inputPlacasDraw = document.getElementById('input-placas-draw');
+    const drawResult = document.getElementById('draw-result');
+    const drawList = document.getElementById('draw-list');
+    const formReport = document.getElementById('form-report');
+    const filterTipo = document.getElementById('filter-tipo');
+    const filterCaminhaoEmpresa = document.getElementById('filter-caminhao-empresa');
+    const reportResult = document.getElementById('report-result');
+    const downloadLink = document.getElementById('download-link');
+
+    // Load spotChecks from localStorage if exists
+    function loadData() {
+      const storedSpotChecks = localStorage.getItem('spotChecks');
+      if (storedSpotChecks) {
+        spotChecks = JSON.parse(storedSpotChecks);
+      } else {
+        spotChecks = [];
+      }
+      // Clear drawn plates for past months (keep only current month)
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(
+        now.getMonth() + 1
+      ).padStart(2, '0')}`;
+      Object.keys(drawnPlatesThisMonth).forEach((key) => {
+        if (key !== currentMonthKey) {
+          delete drawnPlatesThisMonth[key];
+        }
+      });
+      localStorage.setItem('drawnPlatesThisMonth', JSON.stringify(drawnPlatesThisMonth));
+    }
+
+    // Save spotChecks to localStorage
+    function saveData() {
+      localStorage.setItem('spotChecks', JSON.stringify(spotChecks));
+    }
+
+    // Render registered spot checks table
+    function renderRegisteredTable() {
+      tbodyRegistered.innerHTML = '';
+      if (spotChecks.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 5;
+        td.className = 'text-center py-4 text-gray-500';
+        td.textContent = 'Nenhum spot check registrado.';
+        tr.appendChild(td);
+        tbodyRegistered.appendChild(tr);
+        return;
+      }
+      spotChecks.forEach((sc, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+
+        const tdEmpresa = document.createElement('td');
+        tdEmpresa.className = 'px-4 py-2 whitespace-nowrap';
+        tdEmpresa.textContent = sc.empresa;
+        tr.appendChild(tdEmpresa);
+
+        const tdPlaca = document.createElement('td');
+        tdPlaca.className = 'px-4 py-2 whitespace-nowrap uppercase';
+        tdPlaca.textContent = sc.placa;
+        tr.appendChild(tdPlaca);
+
+        const tdTipo = document.createElement('td');
+        tdTipo.className = 'px-4 py-2 whitespace-nowrap';
+        tdTipo.textContent = sc.tipo;
+        tr.appendChild(tdTipo);
+
+        const tdData = document.createElement('td');
+        tdData.className = 'px-4 py-2 whitespace-nowrap';
+        tdData.textContent = formatDateTime(sc.data);
+        tr.appendChild(tdData);
+
+        const tdActions = document.createElement('td');
+        tdActions.className = 'px-4 py-2 whitespace-nowrap text-center';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.className =
+          'text-blue-600 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded';
+        btnEdit.title = 'Editar spot check';
+        btnEdit.innerHTML = '<i class="fas fa-edit"></i>';
+        btnEdit.addEventListener('click', () => openEditModal(idx));
+        tdActions.appendChild(btnEdit);
+
+        tr.appendChild(tdActions);
+
+        tbodyRegistered.appendChild(tr);
+      });
+    }
+
+    // Render weekly situation table
+    function renderWeeklySituation() {
+      tbodyWeekly.innerHTML = '';
+      // Calculate weekly counts dynamically from spotChecks for current week
+      const currentWeek = getCurrentYearWeek();
+      const weeklyCounts = {
+        ANP44: 0,
+        Produto: 0,
+        'Saída': 0,
+        Segurança: 0,
+      };
+      spotChecks.forEach((sc) => {
+        const scDate = new Date(sc.data);
+        if (getCurrentYearWeek(scDate) === currentWeek) {
+          if (weeklyCounts.hasOwnProperty(sc.tipo)) {
+            weeklyCounts[sc.tipo]++;
+          }
+        }
+      });
+
+      Object.entries(REQUIRED_QUANTITIES).forEach(([tipo, required]) => {
+        const realized = weeklyCounts[tipo] || 0;
+        const tr = document.createElement('tr');
+
+        const tdTipo = document.createElement('td');
+        tdTipo.className = 'border border-gray-300 px-3 py-2 font-semibold';
+        tdTipo.textContent = tipo;
+        tr.appendChild(tdTipo);
+
+        const tdRequired = document.createElement('td');
+        tdRequired.className = 'border border-gray-300 px-3 py-2';
+        tdRequired.textContent = required;
+        tr.appendChild(tdRequired);
+
+        const tdRealized = document.createElement('td');
+        tdRealized.className = 'border border-gray-300 px-3 py-2';
+        tdRealized.textContent = realized;
+        tr.appendChild(tdRealized);
+
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'border border-gray-300 px-3 py-2 font-semibold';
+
+        if (realized >= required) {
+          tdStatus.textContent = 'OK';
+          tdStatus.classList.add('text-green-600');
+        } else {
+          tdStatus.textContent = 'Faltando';
+          tdStatus.classList.add('text-red-600');
+        }
+        tr.appendChild(tdStatus);
+
+        tbodyWeekly.appendChild(tr);
+      });
+    }
+
+    // Open modal to edit spot check
+    function openEditModal(index) {
+      const sc = spotChecks[index];
+      // Create modal elements
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className =
+        'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+
+      const modal = document.createElement('div');
+      modal.className =
+        'bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative';
+
+      const title = document.createElement('h3');
+      title.className = 'text-xl font-semibold mb-4 text-[var(--pantone-5545c)]';
+      title.textContent = 'Editar Spot Check';
+      modal.appendChild(title);
+
+      // Form inside modal
+      const form = document.createElement('form');
+      form.className = 'space-y-4';
+
+      // Empresa input
+      const divEmpresa = document.createElement('div');
+      const labelEmpresa = document.createElement('label');
+      labelEmpresa.setAttribute('for', 'edit-empresa');
+      labelEmpresa.className = 'block font-medium mb-1';
+      labelEmpresa.textContent = 'Empresa';
+      const inputEmpresa = document.createElement('input');
+      inputEmpresa.type = 'text';
+      inputEmpresa.id = 'edit-empresa';
+      inputEmpresa.name = 'empresa';
+      inputEmpresa.required = true;
+      inputEmpresa.value = sc.empresa;
+      inputEmpresa.className =
+        'w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]';
+      divEmpresa.appendChild(labelEmpresa);
+      divEmpresa.appendChild(inputEmpresa);
+      form.appendChild(divEmpresa);
+
+      // Placa input
+      const divPlaca = document.createElement('div');
+      const labelPlaca = document.createElement('label');
+      labelPlaca.setAttribute('for', 'edit-placa');
+      labelPlaca.className = 'block font-medium mb-1';
+      labelPlaca.textContent = 'Placa';
+      const inputPlaca = document.createElement('input');
+      inputPlaca.type = 'text';
+      inputPlaca.id = 'edit-placa';
+      inputPlaca.name = 'placa';
+      inputPlaca.required = true;
+      inputPlaca.value = sc.placa;
+      inputPlaca.pattern = "^([a-zA-Z]{3}\\s?-?\\s?\\d{4}|[a-zA-Z]{3}\\d[a-zA-Z]\\d{2})$";
+      inputPlaca.title = "Formatos válidos: abc1234, abc - 1234 ou ABC1D23";
+      inputPlaca.className =
+        'w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]';
+      divPlaca.appendChild(labelPlaca);
+      divPlaca.appendChild(inputPlaca);
+      form.appendChild(divPlaca);
+
+      // Tipo select
+      const divTipo = document.createElement('div');
+      const labelTipo = document.createElement('label');
+      labelTipo.setAttribute('for', 'edit-tipo');
+      labelTipo.className = 'block font-medium mb-1';
+      labelTipo.textContent = 'Tipo';
+      const selectTipo = document.createElement('select');
+      selectTipo.id = 'edit-tipo';
+      selectTipo.name = 'tipo';
+      selectTipo.required = true;
+      selectTipo.className =
+        'w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]';
+      ['ANP44', 'Produto', 'Saída', 'Segurança'].forEach((tipo) => {
+        const option = document.createElement('option');
+        option.value = tipo;
+        option.textContent = tipo;
+        if (tipo === sc.tipo) option.selected = true;
+        selectTipo.appendChild(option);
+      });
+      divTipo.appendChild(labelTipo);
+      divTipo.appendChild(selectTipo);
+      form.appendChild(divTipo);
+
+      // Data input
+      const divData = document.createElement('div');
+      const labelData = document.createElement('label');
+      labelData.setAttribute('for', 'edit-data');
+      labelData.className = 'block font-medium mb-1';
+      labelData.textContent = 'Data e Hora do Spot Check';
+      const inputData = document.createElement('input');
+      inputData.type = 'datetime-local';
+      inputData.id = 'edit-data';
+      inputData.name = 'data';
+      inputData.required = true;
+      // Format date to yyyy-MM-ddTHH:mm for input
+      const d = new Date(sc.data);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      inputData.value = `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+      inputData.className =
+        'w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--pantone-5545c)]';
+      divData.appendChild(labelData);
+      divData.appendChild(inputData);
+      form.appendChild(divData);
+
+      // Buttons container
+      const divButtons = document.createElement('div');
+      divButtons.className = 'flex justify-end space-x-3';
+
+      const btnCancel = document.createElement('button');
+      btnCancel.type = 'button';
+      btnCancel.className =
+        'px-4 py-2 rounded border border-gray-400 text-gray-700 hover:bg-gray-100 transition';
+      btnCancel.textContent = 'Cancelar';
+      btnCancel.addEventListener('click', () => {
+        document.body.removeChild(modalOverlay);
+      });
+      divButtons.appendChild(btnCancel);
+
+      const btnSave = document.createElement('button');
+      btnSave.type = 'submit';
+      btnSave.className =
+        'px-5 py-2 rounded bg-[var(--pantone-5545c)] text-white font-semibold hover:bg-green-700 transition';
+      btnSave.textContent = 'Salvar';
+      divButtons.appendChild(btnSave);
+
+      form.appendChild(divButtons);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        // Validate inputs
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        // Update spot check
+        spotChecks[index] = {
+          empresa: inputEmpresa.value.trim(),
+          placa: inputPlaca.value.trim(),
+          tipo: selectTipo.value,
+          data: new Date(inputData.value).toISOString(),
+        };
+        saveData();
+        renderRegisteredTable();
+        renderWeeklySituation();
+        document.body.removeChild(modalOverlay);
+        alert('Spot check atualizado com sucesso.');
+      });
+
+      modal.appendChild(form);
+      modalOverlay.appendChild(modal);
+      document.body.appendChild(modalOverlay);
+    }
+
+    // Register spot check form submit
+    formRegister.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!formRegister.checkValidity()) {
+        formRegister.reportValidity();
+        return;
+      }
+      const empresa = formRegister.empresa.value.trim();
+      const placa = formRegister.placa.value.trim();
+      const tipo = formRegister.tipo.value;
+      const dataRaw = formRegister.data.value;
+      if (!dataRaw) {
+        alert('Por favor, informe a data e hora do spot check.');
+        return;
+      }
+      const data = new Date(dataRaw);
+      if (isNaN(data)) {
+        alert('Data inválida.');
+        return;
+      }
+      // Add spot check
+      spotChecks.push({
+        empresa,
+        placa,
+        tipo,
+        data: data.toISOString(),
+      });
+      saveData();
+      formRegister.reset();
+      alert('Spot check registrado com sucesso.');
+    });
+
+    // Sorteio Segurança form submit
+    formDraw.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawText = inputPlacasDraw.value.trim();
+      if (!rawText) {
+        alert('Por favor, adicione ao menos uma placa para o sorteio.');
+        return;
+      }
+      // Parse plates, normalize and unique
+      const platesInput = rawText
+        .split(',')
+        .map((p) => normalizePlate(p))
+        .filter((p) => p.length > 0);
+      const uniquePlates = [...new Set(platesInput)];
+
+      // Load drawn plates for current month from localStorage
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(
+        now.getMonth() + 1
+      ).padStart(2, '0')}`;
+      if (!drawnPlatesThisMonth[currentMonthKey]) {
+        drawnPlatesThisMonth[currentMonthKey] = [];
+      }
+
+      // Filter plates that were already drawn this month
+      const availablePlates = uniquePlates.filter(
+        (p) => !drawnPlatesThisMonth[currentMonthKey].includes(p)
+      );
+
+      if (availablePlates.length === 0) {
+        alert(
+          'Todas as placas informadas já foram sorteadas neste mês. Limpe e adicione novas placas.'
+        );
+        return;
+      }
+
+      // Randomly select 1 plate
+      const randomIndex = Math.floor(Math.random() * availablePlates.length);
+      const selectedPlate = availablePlates[randomIndex];
+
+      // Save selected plate in drawnPlatesThisMonth
+      drawnPlatesThisMonth[currentMonthKey].push(selectedPlate);
+      localStorage.setItem(
+        'drawnPlatesThisMonth',
+        JSON.stringify(drawnPlatesThisMonth)
+      );
+
+      // Show result
+      drawList.innerHTML = '';
+      const li = document.createElement('li');
+      li.textContent = selectedPlate;
+      drawList.appendChild(li);
+      drawResult.classList.remove('hidden');
+    });
+
+    // Render draw result (if any)
+    function renderDrawResult() {
+      drawList.innerHTML = '';
+      const now = new Date();
+      const currentMonthKey = `${now.getFullYear()}-${String(
+        now.getMonth() + 1
+      ).padStart(2, '0')}`;
+      if (
+        drawnPlatesThisMonth[currentMonthKey] &&
+        drawnPlatesThisMonth[currentMonthKey].length > 0
+      ) {
+        drawnPlatesThisMonth[currentMonthKey].forEach((plate) => {
+          const li = document.createElement('li');
+          li.textContent = plate;
+          drawList.appendChild(li);
+        });
+        drawResult.classList.remove('hidden');
+      } else {
+        drawResult.classList.add('hidden');
+      }
+    }
+
+    // Generate Excel report
+    function generateExcelReport(filteredSpotChecks) {
+      // Prepare data for three sheets:
+      // 1) Totais por tipo de spot check
+      // 2) Totais por caminhão (placa) ou empresa
+      // 3) Situação semanal (quantidade realizada x quantidade necessária)
+
+      // Totais por tipo
+      const totalsByType = {};
+      filteredSpotChecks.forEach((sc) => {
+        totalsByType[sc.tipo] = (totalsByType[sc.tipo] || 0) + 1;
+      });
+
+      // Totais por caminhão (placa) e empresa
+      const totalsByPlaca = {};
+      const totalsByEmpresa = {};
+      filteredSpotChecks.forEach((sc) => {
+        const placa = sc.placa.toUpperCase();
+        const empresa = sc.empresa.toUpperCase();
+        totalsByPlaca[placa] = (totalsByPlaca[placa] || 0) + 1;
+        totalsByEmpresa[empresa] = (totalsByEmpresa[empresa] || 0) + 1;
+      });
+
+      // Situação semanal (quantidade realizada x quantidade necessária)
+      // We consider current week only
+      const currentWeek = getCurrentYearWeek();
+      const weeklyCounts = {
+        ANP44: 0,
+        Produto: 0,
+        'Saída': 0,
+        Segurança: 0,
+      };
+      filteredSpotChecks.forEach((sc) => {
+        const scDate = new Date(sc.data);
+        if (getCurrentYearWeek(scDate) === currentWeek) {
+          if (weeklyCounts.hasOwnProperty(sc.tipo)) {
+            weeklyCounts[sc.tipo]++;
+          }
+        }
+      });
+
+      // Create workbook and sheets
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Totais por tipo
+      const sheet1Data = [['Tipo', 'Quantidade']];
+      Object.entries(totalsByType).forEach(([tipo, qtd]) => {
+        sheet1Data.push([tipo, qtd]);
+      });
+      const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+      XLSX.utils.book_append_sheet(wb, ws1, 'Totais por Tipo');
+
+      // Sheet 2: Totais por caminhão (placa)
+      const sheet2Data = [['Placa', 'Quantidade']];
+      Object.entries(totalsByPlaca).forEach(([placa, qtd]) => {
+        sheet2Data.push([placa, qtd]);
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+      XLSX.utils.book_append_sheet(wb, ws2, 'Totais por Caminhão');
+
+      // Sheet 3: Totais por empresa
+      const sheet3Data = [['Empresa', 'Quantidade']];
+      Object.entries(totalsByEmpresa).forEach(([empresa, qtd]) => {
+        sheet3Data.push([empresa, qtd]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(sheet3Data);
+      XLSX.utils.book_append_sheet(wb, ws3, 'Totais por Empresa');
+
+      // Sheet 4: Situação Semanal
+      const sheet4Data = [
+        ['Tipo', 'Quantidade Necessária', 'Quantidade Realizada', 'Status'],
+      ];
+      Object.entries(REQUIRED_QUANTITIES).forEach(([tipo, required]) => {
+        const realized = weeklyCounts[tipo] || 0;
+        const status = realized >= required ? 'OK' : 'Faltando';
+        sheet4Data.push([tipo, required, realized, status]);
+      });
+      const ws4 = XLSX.utils.aoa_to_sheet(sheet4Data);
+      XLSX.utils.book_append_sheet(wb, ws4, 'Situação Semanal');
+
+      // Generate binary string
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      return new Blob([wbout], { type: 'application/octet-stream' });
+    }
+
+    // Report form submit
+    formReport.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tipoFilter = filterTipo.value;
+      const ceFilter = filterCaminhaoEmpresa.value.trim().toUpperCase();
+
+      // Filter spotChecks
+      let filtered = spotChecks;
+      if (tipoFilter) {
+        filtered = filtered.filter((sc) => sc.tipo === tipoFilter);
+      }
+      if (ceFilter) {
+        filtered = filtered.filter(
+          (sc) =>
+            sc.empresa.toUpperCase().includes(ceFilter) ||
+            sc.placa.toUpperCase().includes(ceFilter)
+        );
+      }
+
+      if (filtered.length === 0) {
+        alert('Nenhum registro encontrado para os filtros selecionados.');
+        return;
+      }
+
+      const blob = generateExcelReport(filtered);
+      const url = URL.createObjectURL(blob);
+      downloadLink.href = url;
+      downloadLink.download = `relatorio_spot_check_${new Date()
+        .toISOString()
+        .slice(0, 10)}.xlsx`;
+      reportResult.classList.remove('hidden');
+    });
+
+    // Reset report form hides result
+    formReport.addEventListener('reset', () => {
+      reportResult.classList.add('hidden');
+      downloadLink.href = '#';
+    });
+
+    // Reset draw form hides result
+    formDraw.addEventListener('reset', () => {
+      drawResult.classList.add('hidden');
+      drawList.innerHTML = '';
+    });
+
+    // Clear all spotChecks on load as requested
+    function clearAllSpotChecks() {
+      spotChecks = [];
+      saveData();
+    }
+
+    // Initialize
+    loadData();
+    clearAllSpotChecks();
+  })();
+</script>
+</body>
+</html>
